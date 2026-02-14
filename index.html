@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Keni </title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: 'Segoe UI', sans-serif;
+  color: white;
+}
+
+#overlay, #proposal, #letter {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+}
+
+#overlay {
+  top: 40%;
+}
+
+#proposal {
+  top: 35%;
+  display: none;
+}
+
+#letter {
+  bottom: 0;
+  width: 70%;
+  left: 15%;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-radius: 15px;
+  display: none;
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 20px;
+  background: purple;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  cursor: pointer;
+}
+
+canvas {
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<audio id="music" loop>
+  <source src="photograph.mp3" type="audio/mpeg">
+</audio>
+
+<div id="overlay">
+  <h2>Haz click en la luna </h2>
+</div>
+
+<div id="proposal">
+  <h1>¿Te gustaría qué sea tú san valentin? </h1>
+  <button onclick="startExperience()">Sí </button>
+</div>
+
+<div id="letter">
+<h2>Para Keni </h2>
+<p>
+Buen día mi amorshito keni, espero hoy no dejes de reír con tú extravagante y hermosha risa qué tanto amo junto a la sonrisa de tú linda carita, sé qué no llevamos muchos meses de conocernos; y qué hemos pasado por altos y bajos, hemos aprendido de errores más qué todo yo jajajaj; desde qué te conocí sólo vi a una chica extraña, al principio me dió curiosidad de algunas reacciones, con el tiempo nos hicimos buenos amigos y a pesar de qué no lo sabía también llegué a sentir algo por tí hasta qué me hicieron dar cuenta de ello, no me arrepiento de mi desición al querer estár contigo, es más, me siento bendecido de tener una novia con tanto humor, carisma, linda, comprensiva, cariñosa, y podría quedarme todo el día nombrando todo lo bueno de tú ser, ya qué para mí eres alguien de quién tuve la suerte en conocer por qué no hay en el mundo nadie cómo tú eres única eh inigualable, creo qué ya sabes qué me gusta mucho expresar mis sentimientos y más si se trata de ti, tanto en la confianza qué nos tenemos cómo en el respeto qué ganamos, sé qué seguiré estando a tú lado incondicionalmente, y qué no puedo aceptar ésoo de qué mandas un 90% y yo sólo 10%, cómo dijeron las feministas se necesita IGUALDADDD, en el asunto mi cielo, te amo mucho y quiero seguir creciendo a tú lado en todos los aspectos
+</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+
+let scene, camera, renderer, moon;
+let started = false;
+
+init();
+
+function init() {
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 5000);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  camera.position.z = 60;
+
+  // Luz
+  const light = new THREE.PointLight(0xffffff, 1.5, 1000);
+  light.position.set(100, 100, 100);
+  scene.add(light);
+
+  // Luna
+  const texture = new THREE.TextureLoader().load('https://threejsfundamentals.org/threejs/resources/images/moon.jpg');
+  const geometry = new THREE.SphereGeometry(15, 64, 64);
+  const material = new THREE.MeshStandardMaterial({ map: texture });
+  moon = new THREE.Mesh(geometry, material);
+  scene.add(moon);
+
+  moon.cursor = "pointer";
+  renderer.domElement.addEventListener("click", onClick);
+
+  animate();
+}
+
+function onClick() {
+  if (!started) {
+    document.getElementById("overlay").style.display = "none";
+    document.getElementById("proposal").style.display = "block";
+  }
+}
+
+function startExperience() {
+  started = true;
+  document.getElementById("proposal").style.display = "none";
+  document.getElementById("music").play();
+  scene.remove(moon);
+  createGalaxy();
+  document.getElementById("letter").style.display = "block";
+}
+
+function createGalaxy() {
+  const particles = new THREE.BufferGeometry();
+  const count = 4000;
+  const positions = [];
+
+  for (let i = 0; i < count; i++) {
+    const r = Math.random() * 800;
+    const theta = Math.random() * 2 * Math.PI;
+    const x = r * Math.cos(theta);
+    const y = (Math.random() - 0.5) * 400;
+    const z = r * Math.sin(theta);
+    positions.push(x, y, z);
+  }
+
+  particles.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+
+  const material = new THREE.PointsMaterial({
+    color: 0xaa66ff,
+    size: 3
+  });
+
+  const galaxy = new THREE.Points(particles, material);
+  scene.add(galaxy);
+
+  // Frases flotando
+  const phrases = [
+    "mi amorshito","mi vida","mi todo","mi keni",
+    "mi cosita preciosha","mi diosa griega",
+    "mi linda y inteligente novia","mi futura esposa",
+    "mi cielo","mi corazoncito"
+  ];
+
+  phrases.forEach(text => {
+    const sprite = makeTextSprite(text);
+    sprite.position.set(
+      (Math.random()-0.5)*1000,
+      (Math.random()-0.5)*500,
+      (Math.random()-0.5)*1000
+    );
+    scene.add(sprite);
+  });
+}
+
+function makeTextSprite(message) {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  context.font = "40px Arial";
+  context.fillStyle = "#ffffff";
+  context.fillText(message, 0, 50);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  const material = new THREE.SpriteMaterial({ map: texture });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(100,50,1);
+  return sprite;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  camera.position.x = Math.sin(Date.now() * 0.0005) * 100;
+  camera.lookAt(scene.position);
+  renderer.render(scene, camera);
+}
+
+</script>
+</body>
+</html>
